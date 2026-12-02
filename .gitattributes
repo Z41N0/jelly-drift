@@ -1,0 +1,10 @@
+* text=auto
+*.sln text eol=crlf
+*.vcxproj text eol=crlf
+*.vcxproj.filters text eol=crlf
+*.png binary
+*.gif binary
+*.wav binary
+*.ico binary
+*.mp4 binary
+*.jpg binary

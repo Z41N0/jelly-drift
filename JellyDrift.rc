@@ -1,0 +1,2 @@
+// Window and taskbar icon for the .exe (source: art/icon.piskel)
+1 ICON "assets/icon.ico"

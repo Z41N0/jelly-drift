@@ -1,0 +1,219 @@
+/* Colours are the game's own: the clear colour, the UI panel and border, the jelly pink and the zap cyan. */
+:root {
+  --deep: #0a193c;
+  --mid: #152c5b;
+  --panel: #14183a;
+  --line: #3a4684;
+  --border: #788cdc;
+  --pink: #ff74c4;
+  --cyan: #8cffd8;
+  --text: #e6ecff;
+  --muted: #a9b6e8;
+  --px: 4px;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--deep); }
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 17px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+img, video { display: block; max-width: 100%; height: auto; image-rendering: pixelated; }
+
+a { color: var(--cyan); text-underline-offset: 3px; }
+a:hover { color: #fff; }
+:focus-visible { outline: var(--px) solid var(--cyan); outline-offset: var(--px); }
+
+code {
+  font: 0.92em Consolas, "Cascadia Mono", monospace;
+  color: var(--cyan);
+}
+
+h2 { margin: 0 0 28px; }
+h2 img { height: 36px; width: auto; }
+
+/* ---------- hero: the game's own sky strip, scrolling the way it does behind the jellyfish ---------- */
+
+.hero {
+  background: url(media/background.png) 0 0 / auto 700px repeat-x, #0a1631;
+  animation: drift 60s linear infinite;
+  border-bottom: var(--px) solid #080a1c;
+}
+
+@keyframes drift { to { background-position: -1600px 0, 0 0; } }
+
+.hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 56px 28px 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.hero h1 { margin: 0 0 24px; }
+.hero h1 img { width: 248px; }
+
+.lede { font-size: 1.2rem; max-width: 34ch; margin: 0 0 32px; text-shadow: 0 2px 0 #080a1c; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 16px; }
+
+.btn {
+  display: inline-block;
+  padding: 10px 22px;
+  border: 8px solid transparent;
+  border-image: url(media/box.png) 8 fill / 8px;
+  image-rendering: pixelated;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.btn:hover { border-image-source: url(media/box-hover.png); color: var(--cyan); }
+.btn:active { transform: translateY(var(--px)); }
+
+.btn-main { border-image-source: url(media/box-main.png); color: #14183a; }
+.btn-main:hover { border-image-source: url(media/box-main-hover.png); color: #14183a; }
+
+.fine { margin: 18px 0 0; font-size: 0.92rem; color: var(--muted); }
+
+.screen { margin: 0; }
+.screen video {
+  width: 100%;
+  border: 8px solid transparent;
+  border-image: url(media/box-frame.png) 8 / 8px;
+  background: var(--deep);
+}
+
+/* ---------- how to play ---------- */
+
+main section { padding: 0 28px; }
+
+.play { max-width: 1180px; margin: 88px auto 0; }
+
+.play-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
+  gap: 64px;
+  align-items: start;
+}
+
+.play-text p { margin: 0 0 1em; max-width: 62ch; }
+
+.keys { margin: 0; padding: 0; }
+.keys div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 0;
+  border-bottom: 2px solid var(--line);
+}
+.keys div:first-child { padding-top: 0; }
+.keys dt { display: flex; flex-wrap: wrap; gap: 8px; }
+.keys dd { margin: 0; color: var(--muted); }
+
+kbd {
+  display: inline-block;
+  min-width: 2.2em;
+  padding: 0 6px;
+  border: 8px solid transparent;
+  border-image: url(media/box-key.png) 8 fill / 8px;
+  image-rendering: pixelated;
+  font: 600 0.9rem/1.4 Consolas, "Cascadia Mono", monospace;
+  text-align: center;
+  color: var(--text);
+}
+
+.aside { margin: 20px 0 0; color: var(--muted); font-size: 0.95rem; }
+
+/* ---------- creatures, listed in the order they turn up ---------- */
+
+.deep { max-width: 1180px; margin: 112px auto 0; }
+
+.intro { margin: -8px 0 32px; color: var(--muted); }
+
+.depth {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+}
+
+.depth li {
+  display: grid;
+  grid-template-columns: 3ch 120px 1fr;
+  gap: 18px;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 2px solid var(--line);
+}
+
+.depth .at {
+  font: 700 1.1rem Consolas, "Cascadia Mono", monospace;
+  color: var(--pink);
+  text-align: right;
+}
+
+.depth img { width: 120px; height: 96px; }
+.depth h3 { margin: 0 0 2px; font-size: 1.05rem; }
+.depth p { margin: 0; color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+
+/* ---------- download ---------- */
+
+.get { max-width: 1180px; margin: 112px auto 0; padding-bottom: 96px !important; }
+
+.get-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  gap: 48px;
+  align-items: start;
+}
+
+.get-grid p { margin: 0 0 1em; max-width: 56ch; }
+
+.shots {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.shots img { border: var(--px) solid #080a1c; }
+
+/* ---------- footer sits on the seabed strip ---------- */
+
+footer {
+  background: url(media/seabed.png) 0 0 / auto 104px repeat-x, #1b2149;
+  padding: 120px 28px 28px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+footer p { margin: 0 auto; max-width: 1180px; text-shadow: 0 2px 0 #080a1c; }
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 900px) {
+  .hero-inner, .play-grid, .get-grid { grid-template-columns: 1fr; gap: 36px; }
+  .hero-inner { padding-top: 40px; }
+  .hero h1 img { width: 186px; }
+  .depth { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  body { font-size: 16px; }
+  .hero-inner { padding: 32px 18px 44px; }
+  main section { padding: 0 18px; }
+  .depth li { grid-template-columns: 2.5ch 80px 1fr; gap: 12px; }
+  .depth img { width: 80px; height: 64px; }
+  h2 img { height: 28px; }
+  .shots { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero { animation: none; }
+}

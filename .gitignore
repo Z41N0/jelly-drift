@@ -1,0 +1,25 @@
+# Build output
+bin/
+build/
+.vs/
+*.user
+*.exe
+*.dll
+*.pdb
+*.ilk
+
+# SFML lives here locally (see README)
+external/
+
+# Saved best score
+data/
+
+# Release zips
+dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local tool settings
+.claude/
