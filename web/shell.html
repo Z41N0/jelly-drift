@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jelly Drift</title>
+<link rel="icon" href="assets/sprites/icon.png">
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #0a193c; }
+  body { display: grid; place-items: center; }
+  canvas {
+    display: block;
+    width: min(100vw, calc(100dvh * 8 / 7));
+    aspect-ratio: 8 / 7;
+    image-rendering: pixelated;
+    touch-action: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="800" height="700"></canvas>
+{{{ SCRIPT }}}
+</body>
+</html>

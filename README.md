@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="docs/media/title.png" width="248" alt="Jelly Drift">
+  <img src=".github/media/title.png" width="248" alt="Jelly Drift">
 </h1>
 
 <p align="center">
@@ -8,13 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Gr33nOps/jelly-drift/releases/latest/download/JellyDrift-windows.zip"><b>Download for Windows</b></a>
+  <a href="https://gr33nops.github.io/jelly-drift/"><b>Play in your browser</b></a>
   &nbsp;·&nbsp;
-  <a href="https://gr33nops.github.io/jelly-drift/">Website</a>
+  <a href="https://github.com/Gr33nOps/jelly-drift/releases/latest/download/JellyDrift-windows.zip">Download for Windows</a>
 </p>
 
 <p align="center">
-  <img src="docs/media/gameplay.gif" width="800" alt="Jelly Drift gameplay: the jellyfish swims past an anglerfish, squid and a vent while collecting pearls">
+  <img src=".github/media/gameplay.gif" width="800" alt="Jelly Drift gameplay: the jellyfish swims past an anglerfish, squid and a vent while collecting pearls">
 </p>
 
 ## How to play
@@ -26,11 +26,11 @@ Touch anything, the seabed included, and the run is over.
 |---|---|
 | `Space`, `W`, `Up` or left click | Swim |
 | `M` or the speaker icon | Sound on or off |
-| `Esc` | Back to the menu, or quit from the menu |
+| `Esc` | Back to the menu, or quit from the menu (desktop) |
 
 Pearls are the score: one pearl, one point, and every tenth one plays its own chime. Your best
-score is saved to `data/best.txt` next to the game. Click away from the window and the run
-pauses until you come back.
+score is saved to `data/best.txt` next to the game, or in the browser's storage when you play
+online. Click away from the window and the run pauses until you come back.
 
 ## What lives down there
 
@@ -38,28 +38,31 @@ New creatures join in as you go. The number is the encounter where each one firs
 
 | | | |
 |---|---|---|
-| <img src="docs/media/pufferfish.gif" width="120" alt=""> | **Pufferfish** · 0 | Hangs in the water and every so often swells into a spiky ball twice its size. |
-| <img src="docs/media/anglerfish.gif" width="120" alt=""> | **Anglerfish** · 0 | Its lure flickers while it charges, then it fires a bolt of lightning straight ahead. |
-| <img src="docs/media/mine.gif" width="120" alt=""> | **Sea mine** · 2 | Sinks from the surface, bounces once on the sand and rolls to a stop. |
-| <img src="docs/media/ghost_net.gif" width="120" alt=""> | **Ghost net** · 4 | A lost fishing net hanging from the floats above. Go under it. |
-| <img src="docs/media/squid.gif" width="120" alt=""> | **Squid** · 6 | Jets up and down in a wide zig-zag. Later they come in twos and threes. |
-| <img src="docs/media/vent.gif" width="120" alt=""> | **Vent** · 8 | Bubbles build up in the chimney, then a tall plume shoots out. |
-| <img src="docs/media/stingray.gif" width="120" alt=""> | **Stingray** · 10 | Glides along low. Pass right over its back and it lifts its tail and strikes. |
-| <img src="docs/media/anchor.gif" width="120" alt=""> | **Anchor** · 12 | Drops like a mine but heavier, and digs into the sand where it lands. |
-| <img src="docs/media/moray.gif" width="120" alt=""> | **Moray eel** · 14 | Peeks out of its den first, then lunges straight up. |
+| <img src=".github/media/pufferfish.gif" width="120" alt=""> | **Pufferfish** · 0 | Hangs in the water and every so often swells into a spiky ball twice its size. |
+| <img src=".github/media/anglerfish.gif" width="120" alt=""> | **Anglerfish** · 0 | Its lure flickers while it charges, then it fires a bolt of lightning straight ahead. |
+| <img src=".github/media/mine.gif" width="120" alt=""> | **Sea mine** · 2 | Sinks from the surface, bounces once on the sand and rolls to a stop. |
+| <img src=".github/media/ghost_net.gif" width="120" alt=""> | **Ghost net** · 4 | A lost fishing net hanging from the floats above. Go under it. |
+| <img src=".github/media/squid.gif" width="120" alt=""> | **Squid** · 6 | Jets up and down in a wide zig-zag. Later they come in twos and threes. |
+| <img src=".github/media/vent.gif" width="120" alt=""> | **Vent** · 8 | Bubbles build up in the chimney, then a tall plume shoots out. |
+| <img src=".github/media/stingray.gif" width="120" alt=""> | **Stingray** · 10 | Glides along low. Pass right over its back and it lifts its tail and strikes. |
+| <img src=".github/media/anchor.gif" width="120" alt=""> | **Anchor** · 12 | Drops like a mine but heavier, and digs into the sand where it lands. |
+| <img src=".github/media/moray.gif" width="120" alt=""> | **Moray eel** · 14 | Peeks out of its den first, then lunges straight up. |
 
 The difficulty follows a smooth curve over the first 50 encounters. Gaps get shorter, squid and
 drops start arriving in groups of two and then three, and the current speeds up by up to 15%.
 Every tenth encounter leaves a longer gap to catch your breath.
 
 <p align="center">
-  <img src="docs/media/menu.png" width="390" alt="Title screen">
-  <img src="docs/media/gameover.png" width="390" alt="Game over screen with score and best">
+  <img src=".github/media/menu.png" width="390" alt="Title screen">
+  <img src=".github/media/gameover.png" width="390" alt="Game over screen with score and best">
 </p>
 
 ## Running it
 
-Download `JellyDrift-windows.zip` from the [latest release](https://github.com/Gr33nOps/jelly-drift/releases/latest),
+The quickest way is the [browser version](https://gr33nops.github.io/jelly-drift/). It's the same
+game, built from the same code.
+
+To play offline on Windows, download `JellyDrift-windows.zip` from the [latest release](https://github.com/Gr33nOps/jelly-drift/releases/latest),
 unzip it anywhere and run `JellyDrift.exe`. Keep the `assets` folder next to the exe.
 
 The exe isn't signed, so Windows SmartScreen may stop it the first time. Choose
@@ -85,6 +88,20 @@ The project uses the v145 toolset. On Visual Studio 2022 that may be missing: ri
 the project, choose *Retarget Projects* and pick v143. The Debug build opens a console window
 for log output, and Release doesn't.
 
+### Web version
+
+The browser build compiles the same sources with [Emscripten](https://emscripten.org/). In place
+of SFML it uses `web/sfml/`, which implements the handful of SFML classes the game uses on top of
+an HTML canvas and Web Audio (`web/runtime.js`). With `em++` and `ffmpeg` on your PATH:
+
+```sh
+python web/build.py
+python -m http.server 8000 --directory build/web
+```
+
+Then open <http://localhost:8000>. Every push to `main` runs the same build in GitHub Actions and
+publishes it to GitHub Pages.
+
 ## Project layout
 
 ```
@@ -99,7 +116,8 @@ assets/sprites/        the PNG sprite sheets the game loads
 assets/audio/          WAV sound effects and music
 art/                   Piskel source files for every sprite
 tools/gen_audio.py     generates all the sound effects
-docs/                  the GitHub Pages site and the README media
+web/                   the browser build: SFML stand-in, page and build script
+.github/               the Pages workflow and the README media
 ```
 
 ## Art and sound

@@ -10,6 +10,13 @@ enum GameState {
 // Sprites are drawn small in Piskel (see art/) and shown this many times bigger.
 constexpr float PX = 4.0f;
 
+// A browser tab has nothing to quit to, so the web build has no Quit button.
+#ifdef __EMSCRIPTEN__
+constexpr bool CAN_QUIT = false;
+#else
+constexpr bool CAN_QUIT = true;
+#endif
+
 enum HazardKind {
     HZ_PUFFER,   // bobs up and down, puffs into a spiky ball on a rhythm
     HZ_ANGLER,   // swims toward you; its lure charges, then fires a bolt ahead

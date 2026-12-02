@@ -5,6 +5,10 @@
 #include <cstdlib>
 #include <ctime>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 using namespace sf;
 using namespace std;
 
@@ -49,7 +53,7 @@ int main() {
         state = CLICK_TO_PLAY;
     };
 
-    while (window.isOpen()) {
+    auto frame = [&]() {
         float rawDt = min(clock.restart().asSeconds(), 1.0f / 30.0f);
         smoothDt += (rawDt - smoothDt) * 0.35f;
         float dt = smoothDt;
@@ -67,7 +71,7 @@ int main() {
                     continue;
                 }
                 if (key == Keyboard::Escape) {
-                    if (state == MAIN_MENU) window.close();
+                    if (state == MAIN_MENU && CAN_QUIT) window.close();
                     else if (state == GAME_OVER && game.showGameOver()) {
                         game.soundManager.playUiClick();
                         state = MAIN_MENU;
@@ -142,6 +146,13 @@ int main() {
         updateMusic(game.soundManager, state, musicState);
         game.soundManager.update(dt);
         window.display();
-    }
+    };
+
+#ifdef __EMSCRIPTEN__
+    // the browser calls frame() once per screen refresh; main never returns
+    emscripten_set_main_loop_arg([](void* f) { (*static_cast<decltype(frame)*>(f))(); }, &frame, 0, true);
+#else
+    while (window.isOpen()) frame();
+#endif
     return 0;
 }

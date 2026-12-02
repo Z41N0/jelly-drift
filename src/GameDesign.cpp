@@ -162,7 +162,7 @@ ButtonId GameDesign::buttonAt(GameState state, Vector2f p) const {
     if (buttonRect(BTN_SOUND).contains(p)) return BTN_SOUND;
     if (state == MAIN_MENU) {
         if (buttonRect(BTN_PLAY).contains(p)) return BTN_PLAY;
-        if (buttonRect(BTN_QUIT).contains(p)) return BTN_QUIT;
+        if (CAN_QUIT && buttonRect(BTN_QUIT).contains(p)) return BTN_QUIT;
     }
     if (state == GAME_OVER) {
         if (buttonRect(BTN_RETRY).contains(p)) return BTN_RETRY;
@@ -190,7 +190,7 @@ void GameDesign::drawMenu(RenderWindow& window) {
     drawText(window, "JELLY", 400.0f, 150.0f + bob, 10.0f, PINK);
     drawText(window, "DRIFT", 400.0f, 246.0f + bob, 10.0f, CYAN);
     drawButton(window, BTN_PLAY, "PLAY", CYAN);
-    drawButton(window, BTN_QUIT, "QUIT", PINK);
+    if (CAN_QUIT) drawButton(window, BTN_QUIT, "QUIT", PINK);
 }
 
 void GameDesign::drawPrompt(RenderWindow& window) const {

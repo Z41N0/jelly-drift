@@ -585,7 +585,7 @@ void GameLogic::updateHazard(Hazard& h, float dt, float scroll) {
         case 1: h.ext += (34.0f - h.ext) * (1.0f - exp(-8.0f * dt));
                 if (h.timer <= 0.0f) { h.state = 2; h.timer = VENT_ERUPT; } break;
         case 2: h.ext = min(VENT_PLUME_MAX, h.ext + 720.0f * dt);
-                if (h.timer <= 0.0f) h.state = 3; break;
+                if (h.timer <= 0.0f) { h.state = 3; } break;
         default: h.ext = max(0.0f, h.ext - 420.0f * dt);
                 if (h.ext <= 0.0f) { h.state = 0; h.timer = VENT_IDLE + range(0.0f, 1.2f); } break;
         }
@@ -599,7 +599,7 @@ void GameLogic::updateHazard(Hazard& h, float dt, float scroll) {
         case 0: h.ext = max(0.0f, h.ext - 220.0f * dt);
                 if (h.timer <= 0.0f) { h.state = 1; h.timer = 0.5f; } break;
         case 1: h.ext += (MORAY_PEEK - h.ext) * (1.0f - exp(-14.0f * dt));
-                if (h.timer <= 0.0f) h.state = 2; break;
+                if (h.timer <= 0.0f) { h.state = 2; } break;
         case 2: h.ext = min(MORAY_MAX, h.ext + 820.0f * dt);
                 if (h.ext >= MORAY_MAX) { h.state = 3; h.timer = 0.45f; } break;
         case 3: if (h.timer <= 0.0f) h.state = 4; break;
