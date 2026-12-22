@@ -4,7 +4,7 @@
 var Web = {
   canvas: null,
   ctx: null,
-  events: [],          // [type, key or button, x, y], numbered like sf::Event and sf::Keyboard
+  events: [],          // [type, key, button or character, x, y], numbered like sf::Event and sf::Keyboard
   mouse: [-1, -1],
   images: new Map(),   // every asset, decoded before the game starts, keyed by path without extension
   sounds: new Map(),
@@ -14,13 +14,15 @@ var Web = {
   tracks: [],
   audio: new AudioContext(),
   unlocked: false,     // browsers only start audio after the first click or key press
-  savedBest: null,
+  saved: {},           // what localStorage already holds, by key
+  reply: null,         // answer to the last leaderboard request, until the game takes it
 
   KEYS: { KeyW: 0, KeyM: 1, Escape: 2, Space: 3, ArrowUp: 4 },
   GAINED_FOCUS: 2,
   KEY_PRESSED: 3,
   MOUSE_PRESSED: 4,
-  BEST_KEY: 'jelly-drift-best',
+  TEXT_ENTERED: 5,
+  FILES: { 'jelly-drift-best': '/data/best.txt', 'jelly-drift-player': '/data/player.txt' },
 
   key(path) {
     return path.replace(/\.[^./]+$/, '');
@@ -75,10 +77,17 @@ var Web = {
     };
     addEventListener('keydown', (e) => {
       const key = Web.KEYS[e.code];
-      if (key === undefined) return;
+      // SFML sends typed text after the key press, with backspace and enter as characters 8 and 13
+      const char = { Backspace: 8, Enter: 13 }[e.key] ?? (e.key.length === 1 ? e.key.charCodeAt(0) : 0);
+      const text = char && !e.ctrlKey && !e.metaKey && !e.altKey;
+      if (key === undefined) {
+        if (text) Web.events.push([Web.TEXT_ENTERED, char, 0, 0]);
+        return;
+      }
       e.preventDefault();
       Web.unlock();
       if (!e.repeat) Web.events.push([Web.KEY_PRESSED, key, 0, 0]);
+      if (text) Web.events.push([Web.TEXT_ENTERED, char, 0, 0]);
     });
     addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
@@ -87,7 +96,11 @@ var Web = {
       Web.events.push([Web.MOUSE_PRESSED, 0, Web.mouse[0], Web.mouse[1]]);
     });
     addEventListener('pointermove', (e) => { Web.mouse = toGame(e); });
-    addEventListener('focus', () => Web.events.push([Web.GAINED_FOCUS, 0, 0, 0]));
+    // only a return to the game counts as gaining focus. In an iframe the first click also
+    // gives focus, and that click has to reach the Play button
+    let left = false;
+    addEventListener('blur', () => { left = true; });
+    addEventListener('focus', () => { if (left) Web.events.push([Web.GAINED_FOCUS, 0, 0, 0]); });
   },
 
   unlock() {
@@ -260,33 +273,49 @@ var Web = {
   },
 
   // ---------------------------------------------------------------------------------------
-  // The game keeps its best score in data/best.txt. Here that file is copied to and from
-  // localStorage so it survives a reload.
+  // Leaderboard. Any answer from the server counts as a reply; no connection is an empty one.
   // ---------------------------------------------------------------------------------------
-  loadBest() {
+  async post(host, body) {
     try {
-      const best = localStorage.getItem(Web.BEST_KEY);
-      if (best === null) return;
-      FS.mkdirTree('/data');
-      FS.writeFile('/data/best.txt', best);
-      Web.savedBest = best;
-    } catch (e) {}
+      const response = await fetch('https://' + host + '/', { method: 'POST', body, signal: AbortSignal.timeout(8000) });
+      Web.reply = await response.text();
+    } catch (e) {
+      Web.reply = '';
+    }
   },
 
-  saveBest() {
-    try {
-      const best = FS.readFile('/data/best.txt', { encoding: 'utf8' });
-      if (best === Web.savedBest) return;
-      localStorage.setItem(Web.BEST_KEY, best);
-      Web.savedBest = best;
-    } catch (e) {}
+  // ---------------------------------------------------------------------------------------
+  // The game keeps its best score and the player's name in small files under data/. Here they
+  // are copied to and from localStorage so they survive a reload.
+  // ---------------------------------------------------------------------------------------
+  loadFiles() {
+    FS.mkdirTree('/data');
+    for (const [key, path] of Object.entries(Web.FILES)) {
+      try {
+        const text = localStorage.getItem(key);
+        if (text === null) continue;
+        FS.writeFile(path, text);
+        Web.saved[key] = text;
+      } catch (e) {}
+    }
+  },
+
+  saveFiles() {
+    for (const [key, path] of Object.entries(Web.FILES)) {
+      try {
+        const text = FS.readFile(path, { encoding: 'utf8' });
+        if (text === Web.saved[key]) continue;
+        localStorage.setItem(key, text);
+        Web.saved[key] = text;
+      } catch (e) {}
+    }
   },
 };
 
 Module.preRun = [() => {
-  Web.loadBest();
-  setInterval(Web.saveBest, 1000);
-  addEventListener('pagehide', Web.saveBest);
+  Web.loadFiles();
+  setInterval(Web.saveFiles, 1000);
+  addEventListener('pagehide', Web.saveFiles);
   addRunDependency('assets');
   Web.preload().finally(() => removeRunDependency('assets'));
 }];

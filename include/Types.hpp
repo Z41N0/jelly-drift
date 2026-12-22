@@ -4,7 +4,9 @@ enum GameState {
     MAIN_MENU,
     CLICK_TO_PLAY,
     PLAYING,
-    GAME_OVER
+    GAME_OVER,
+    LEADERBOARD,
+    NAME_ENTRY
 };
 
 // Sprites are drawn small in Piskel (see art/) and shown this many times bigger.

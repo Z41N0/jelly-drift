@@ -20,6 +20,11 @@ namespace {
     const Color BORDER(120, 140, 220);
     const Color UI_OUTLINE(8, 10, 28);       // same dark 1-art-pixel outline the sprites have
     const Color DIVIDER(58, 70, 132);
+    const Color GOLD(255, 226, 106);
+    const Color DIM(6, 10, 30, 120);
+
+    // the on-screen keyboard, ten keys to a row; the delete key fills the rest of the last one
+    const string KEYS = "1234567890QWERTYUIOPASDFGHJKL-ZXCVBNM\b";
 
     void fillRect(RenderWindow& window, float x, float y, float w, float h, Color c) {
         RectangleShape r(Vector2f(w, h));
@@ -147,39 +152,75 @@ void GameDesign::drawText(RenderWindow& window, const string& text, float x, flo
 // ---------------------------------------------------------------------------
 // Buttons
 // ---------------------------------------------------------------------------
-FloatRect GameDesign::buttonRect(ButtonId id) const {
+FloatRect GameDesign::buttonRect(ButtonId id, GameState state) const {
     switch (id) {
-    case BTN_PLAY:  return FloatRect(280.0f, 340.0f, 240.0f, 72.0f);
-    case BTN_QUIT:  return FloatRect(280.0f, 436.0f, 240.0f, 72.0f);
-    case BTN_RETRY: return FloatRect(184.0f, 472.0f, 200.0f, 68.0f);
-    case BTN_MENU:  return FloatRect(416.0f, 472.0f, 200.0f, 68.0f);
+    // three buttons sit a little closer together than two
+    case BTN_PLAY:   return FloatRect(280.0f, CAN_QUIT ? 328.0f : 340.0f, 240.0f, 72.0f);
+    case BTN_SCORES:
+        if (state == GAME_OVER) return FloatRect(300.0f, 472.0f, 200.0f, 68.0f);
+        return FloatRect(280.0f, CAN_QUIT ? 416.0f : 436.0f, 240.0f, 72.0f);
+    case BTN_QUIT:   return FloatRect(280.0f, 504.0f, 240.0f, 72.0f);
+    case BTN_RETRY:  return FloatRect(68.0f, 472.0f, 200.0f, 68.0f);
+    case BTN_MENU:   return FloatRect(532.0f, 472.0f, 200.0f, 68.0f);
+    case BTN_NAME:
+    case BTN_CANCEL: return FloatRect(184.0f, 584.0f, 200.0f, 68.0f);
+    case BTN_BACK:
+    case BTN_SAVE:   return FloatRect(416.0f, 584.0f, 200.0f, 68.0f);
+    case BTN_RELOAD: return FloatRect(120.0f, 128.0f, 560.0f, 424.0f);   // the whole card
     case BTN_SOUND: return FloatRect(736.0f, 16.0f, 48.0f, 40.0f);
-    default:        return FloatRect();
+    default: break;
     }
+    const int key = id - BTN_KEY;
+    if (key < 0 || key >= static_cast<int>(KEYS.size())) return FloatRect();
+    const float w = KEYS[key] == '\b' ? 184.0f : 56.0f;
+    return FloatRect(84.0f + (key % 10) * 64.0f, 252.0f + (key / 10) * 64.0f, w, 56.0f);
+}
+
+char GameDesign::keyChar(ButtonId id) {
+    const int key = id - BTN_KEY;
+    return key >= 0 && key < static_cast<int>(KEYS.size()) ? KEYS[key] : '\0';
 }
 
 ButtonId GameDesign::buttonAt(GameState state, Vector2f p) const {
-    if (buttonRect(BTN_SOUND).contains(p)) return BTN_SOUND;
+    auto hit = [&](ButtonId id) { return buttonRect(id, state).contains(p); };
+    if (hit(BTN_SOUND)) return BTN_SOUND;
     if (state == MAIN_MENU) {
-        if (buttonRect(BTN_PLAY).contains(p)) return BTN_PLAY;
-        if (CAN_QUIT && buttonRect(BTN_QUIT).contains(p)) return BTN_QUIT;
+        if (hit(BTN_PLAY)) return BTN_PLAY;
+        if (hit(BTN_SCORES)) return BTN_SCORES;
+        if (CAN_QUIT && hit(BTN_QUIT)) return BTN_QUIT;
     }
     if (state == GAME_OVER) {
-        if (buttonRect(BTN_RETRY).contains(p)) return BTN_RETRY;
-        if (buttonRect(BTN_MENU).contains(p)) return BTN_MENU;
+        if (hit(BTN_RETRY)) return BTN_RETRY;
+        if (hit(BTN_SCORES)) return BTN_SCORES;
+        if (hit(BTN_MENU)) return BTN_MENU;
+    }
+    if (state == LEADERBOARD) {
+        if (hit(BTN_NAME)) return BTN_NAME;
+        if (hit(BTN_BACK)) return BTN_BACK;
+        if (hit(BTN_RELOAD)) return BTN_RELOAD;
+    }
+    if (state == NAME_ENTRY) {
+        if (hit(BTN_CANCEL)) return BTN_CANCEL;
+        if (hit(BTN_SAVE)) return BTN_SAVE;
+        for (size_t i = 0; i < KEYS.size(); ++i) {
+            ButtonId key = static_cast<ButtonId>(BTN_KEY + i);
+            if (hit(key)) return key;
+        }
     }
     return BTN_NONE;
 }
 
-void GameDesign::drawButton(RenderWindow& window, ButtonId id, const string& label, Color accent) {
-    FloatRect r = buttonRect(id);
+void GameDesign::drawButton(RenderWindow& window, ButtonId id, const string& label, Color accent,
+    GameState state, bool enabled) {
+    FloatRect r = buttonRect(id, state);
     Vector2i m = Mouse::getPosition(window);
-    bool over = window.hasFocus() && r.contains(static_cast<float>(m.x), static_cast<float>(m.y));
+    bool over = enabled && window.hasFocus() && r.contains(static_cast<float>(m.x), static_cast<float>(m.y));
     if (over) hovered = id;
 
     // white at rest; on hover the fill, border and label take the accent colour
-    drawPixelBox(window, r, over ? (accent == CYAN ? CYAN_HOVER : PINK_HOVER) : PANEL, over ? accent : BORDER);
-    drawText(window, label, r.left + r.width * 0.5f, r.top + r.height * 0.5f, PX, over ? accent : Color::White);
+    drawPixelBox(window, r, over ? (accent == CYAN ? CYAN_HOVER : PINK_HOVER) : PANEL, over ? accent : (enabled ? BORDER : DIVIDER));
+    drawText(window, label, r.left + r.width * 0.5f, r.top + r.height * 0.5f, PX,
+        over ? accent : (enabled ? Color::White : BORDER));
 }
 
 // ---------------------------------------------------------------------------
@@ -190,6 +231,7 @@ void GameDesign::drawMenu(RenderWindow& window) {
     drawText(window, "JELLY", 400.0f, 150.0f + bob, 10.0f, PINK);
     drawText(window, "DRIFT", 400.0f, 246.0f + bob, 10.0f, CYAN);
     drawButton(window, BTN_PLAY, "PLAY", CYAN);
+    drawButton(window, BTN_SCORES, "SCORES", CYAN);
     if (CAN_QUIT) drawButton(window, BTN_QUIT, "QUIT", PINK);
 }
 
@@ -199,7 +241,7 @@ void GameDesign::drawPrompt(RenderWindow& window) const {
 }
 
 void GameDesign::drawPaused(RenderWindow& window) const {
-    fillRect(window, 0.0f, 0.0f, 800.0f, 700.0f, Color(6, 10, 30, 120));
+    fillRect(window, 0.0f, 0.0f, 800.0f, 700.0f, DIM);
     drawText(window, "PAUSED", 400.0f, 300.0f, 2.0f * PX, CYAN);
     drawText(window, "CLICK TO GO ON", 400.0f, 372.0f, PX);
 }
@@ -218,7 +260,7 @@ void GameDesign::drawHud(RenderWindow& window, int score) const {
 
 void GameDesign::drawGameOver(RenderWindow& window, int score, int best, bool newBest) {
     // dim the frozen scene behind the results
-    fillRect(window, 0.0f, 0.0f, 800.0f, 700.0f, Color(6, 10, 30, 120));
+    fillRect(window, 0.0f, 0.0f, 800.0f, 700.0f, DIM);
 
     // Title, card and buttons are stacked with the same 28 px gap between their outlines.
     // Text is drawn at 4x or 8x so it sits on the same pixel grid as the sprites.
@@ -243,7 +285,7 @@ void GameDesign::drawGameOver(RenderWindow& window, int score, int best, bool ne
     // a new record flashes in place of the best score
     if (newBest) {
         drawText(window, "NEW BEST!", 400.0f, 398.0f, PX,
-            static_cast<int>(clock * 3.0f) % 2 == 0 ? Color(255, 226, 106) : PINK);
+            static_cast<int>(clock * 3.0f) % 2 == 0 ? GOLD : PINK);
     }
     else {
         const string b = to_string(best);
@@ -254,7 +296,76 @@ void GameDesign::drawGameOver(RenderWindow& window, int score, int best, bool ne
     }
 
     drawButton(window, BTN_RETRY, "RETRY", CYAN);
+    drawButton(window, BTN_SCORES, "SCORES", CYAN, GAME_OVER);
     drawButton(window, BTN_MENU, "MENU", PINK);
+}
+
+void GameDesign::drawLeaderboard(RenderWindow& window, const Leaderboard& board) {
+    fillRect(window, 0.0f, 0.0f, 800.0f, 700.0f, DIM);
+    drawText(window, "TOP SCORES", 400.0f, 72.0f, 2.0f * PX, PINK);
+
+    const FloatRect card = buttonRect(BTN_RELOAD);
+    const float left = card.left + 5.0f * PX, right = card.left + card.width - 5.0f * PX;
+    drawPixelBox(window, card, PANEL, BORDER);
+
+    // text drawn so that it ends at x
+    auto drawRight = [&](const string& text, float x, float y, Color tint) {
+        drawText(window, text, x - textWidth(text, PX), y, PX, tint, false);
+    };
+
+    const auto& places = board.getPlaces();
+    const Leaderboard::Status status = board.getStatus();
+    const bool trouble = status == Leaderboard::OFFLINE || status == Leaderboard::NAME_REFUSED;
+    if (trouble) {
+        const bool offline = status == Leaderboard::OFFLINE;
+        drawText(window, offline ? "NO CONNECTION" : "NAME NOT ALLOWED", 400.0f, 288.0f, PX, PINK);
+        drawText(window, offline ? "TAP TO TRY AGAIN" : "TAP TO GO ON", 400.0f, 340.0f, PX);
+    }
+    else if (places.empty()) {
+        drawText(window, status == Leaderboard::LOADING ? "LOADING" : "NO SCORES YET", 400.0f, 312.0f, PX, CYAN);
+    }
+    else {
+        // ten rows of 36 px glyphs fill the card down to the divider; your own row is gold
+        float y = card.top + 2.0f * PX;
+        for (const auto& p : places) {
+            drawRight(to_string(p.rank), left + 13.0f * PX, y, p.me ? GOLD : CYAN);
+            drawText(window, p.name, left + 18.0f * PX, y, PX, p.me ? GOLD : Color::White, false);
+            drawRight(to_string(p.score), right, y, p.me ? GOLD : Color::White);
+            y += 9.0f * PX;
+        }
+    }
+
+    fillRect(window, left, card.top + 94.0f * PX, right - left, PX, DIVIDER);
+    const float y = card.top + 96.0f * PX;
+    drawText(window, board.getName(), left, y, PX, PINK, false);
+    drawRight(board.getRank() > 0 ? "RANK " + to_string(board.getRank()) : "NO RANK", right, y, Color::White);
+
+    drawButton(window, BTN_NAME, "NAME", CYAN);
+    drawButton(window, BTN_BACK, "BACK", PINK);
+}
+
+void GameDesign::drawNameEntry(RenderWindow& window, const string& name) {
+    fillRect(window, 0.0f, 0.0f, 800.0f, 700.0f, DIM);
+    drawText(window, "YOUR NAME", 400.0f, 72.0f, 2.0f * PX, PINK);
+
+    const FloatRect field(240.0f, 144.0f, 320.0f, 68.0f);
+    drawPixelBox(window, field, PANEL, CYAN);
+    const float cy = field.top + field.height * 0.5f;
+    drawText(window, name, 400.0f, cy, PX);
+    if (name.size() < Leaderboard::MAX_NAME && static_cast<int>(clock * 2.5f) % 2 == 0) {
+        const float end = name.empty() ? 400.0f - 2.0f * PX : round(400.0f + textWidth(name, PX) * 0.5f) + PX;
+        fillRect(window, end, cy + 2.0f * PX, 4.0f * PX, PX, CYAN);
+    }
+
+    for (size_t i = 0; i < KEYS.size(); ++i) {
+        const bool del = KEYS[i] == '\b';
+        drawButton(window, static_cast<ButtonId>(BTN_KEY + i), del ? "DELETE" : string(1, KEYS[i]), del ? PINK : CYAN);
+    }
+
+    const bool ready = name.size() >= Leaderboard::MIN_NAME;
+    if (!ready) drawText(window, "2 TO 10 LETTERS", 400.0f, 540.0f, PX, CYAN);
+    drawButton(window, BTN_CANCEL, "CANCEL", PINK);
+    drawButton(window, BTN_SAVE, "SAVE", CYAN, NAME_ENTRY, ready);
 }
 
 void GameDesign::drawSoundButton(RenderWindow& window, bool muted) {

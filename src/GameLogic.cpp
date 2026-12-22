@@ -74,7 +74,7 @@ GameLogic::GameLogic()
     : score(0), highScore(0), newBest(false),
     pos(JELLY_X, JELLY_START_Y), velocity(0.0f), jetOffsetX(0.0f), jetVelX(0.0f),
     strokeTimer(1.0f), strokeCooldown(0.0f), tapBuffer(0.0f), scrollSpeed(BASE_SPEED),
-    flowTime(0.0f), hoverTime(0.0f), strokeCount(0),
+    flowTime(0.0f), runTime(0.0f), hoverTime(0.0f), strokeCount(0),
     dead(false), deadTimer(0.0f), shakeTimer(0.0f),
     encounters(0), lastType(-1), spawnTimer(0.0f), nextSpawn(1.0f), lastSpawnY(320.0f),
     pearlDelay(-1.0f), anchorShown(false), rng(static_cast<unsigned>(time(nullptr))) {
@@ -741,6 +741,7 @@ void GameLogic::update(float dt) {
         return;
     }
 
+    runTime += dt;
     swim(dt);
     spawn(dt);
     float scroll = scrollSpeed * dt;
@@ -857,7 +858,7 @@ void GameLogic::resetGame() {
     strokeTimer = 1.0f;
     strokeCooldown = tapBuffer = 0.0f;
     scrollSpeed = BASE_SPEED;
-    flowTime = hoverTime = 0.0f;
+    flowTime = runTime = hoverTime = 0.0f;
     strokeCount = 0;
     dead = false;
     deadTimer = shakeTimer = 0.0f;

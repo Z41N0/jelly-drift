@@ -83,6 +83,8 @@ bool RenderWindow::pollEvent(Event& event) {
     event.type = static_cast<Event::EventType>(raw[0]);
     if (event.type == Event::KeyPressed)
         event.key.code = static_cast<Keyboard::Key>(raw[1]);
+    if (event.type == Event::TextEntered)
+        event.text.unicode = static_cast<std::uint32_t>(raw[1]);
     if (event.type == Event::MouseButtonPressed)
         event.mouseButton = { static_cast<Mouse::Button>(raw[1]), raw[2], raw[3] };
     return true;

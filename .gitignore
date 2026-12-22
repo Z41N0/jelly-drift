@@ -14,6 +14,9 @@ external/
 # Saved best score
 data/
 
+# Wrangler's local files
+.wrangler/
+
 # Release zips
 dist/
 

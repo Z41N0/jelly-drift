@@ -32,6 +32,10 @@ Pearls are the score: one pearl, one point, and every tenth one plays its own ch
 score is saved to `data/best.txt` next to the game, or in the browser's storage when you play
 online. Click away from the window and the run pauses until you come back.
 
+**Scores** opens the online top ten, which the browser and Windows versions share. You start out as
+a guest with a number, and **Name** lets you pick what the board shows. Without a connection the
+game plays the same, and your best unsent score goes up the next time it can.
+
 ## What lives down there
 
 New creatures join in as you go. The number is the encounter where each one first turns up.
@@ -102,6 +106,18 @@ python -m http.server 8000 --directory build/web
 Then open <http://localhost:8000>. Every push to `main` runs the same build in GitHub Actions and
 publishes it to GitHub Pages.
 
+### Leaderboard server
+
+The server is one small Cloudflare Worker in `leaderboard/`. To run your own, create a D1 database,
+put its id and your account id in `wrangler.jsonc`, change `HOST` in `src/Leaderboard.cpp`, then:
+
+```sh
+cd leaderboard
+npx wrangler d1 execute jelly-drift-leaderboard --remote --file=schema.sql
+npx wrangler deploy
+npx wrangler secret put SALT
+```
+
 ## Project layout
 
 ```
@@ -109,6 +125,7 @@ include/, src/
   main.cpp             window, input, game states, music changes
   GameLogic            the jellyfish, spawning, every hazard, collisions, score
   GameDesign           background, seabed, menus, HUD and the pixel font
+  Leaderboard          online top ten, player name, sending scores
   SoundManager         sound effects with panning, music fades
   ResourceManager      finds the assets folder and loads textures
   Types.hpp            hazard data and the art scale
@@ -117,6 +134,7 @@ assets/audio/          WAV sound effects and music
 art/                   Piskel source files for every sprite
 tools/gen_audio.py     generates all the sound effects
 web/                   the browser build: SFML stand-in, page and build script
+leaderboard/           the leaderboard server, a Cloudflare Worker with a D1 database
 .github/               the Pages workflow and the README media
 ```
 

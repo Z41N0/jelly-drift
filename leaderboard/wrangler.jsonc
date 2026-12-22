@@ -1,0 +1,12 @@
+{
+  "name": "jelly-drift-leaderboard",
+  "account_id": "1965f23cb99ae55b123e8eaa1c37e38e",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "vars": {
+    "ALLOWED_ORIGINS": "https://html-classic.itch.zone,https://html.itch.zone,https://gr33nops.github.io,http://localhost:8000"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "jelly-drift-leaderboard", "database_id": "e1e4e31e-fd5b-4bcf-a126-d4d5cea20017" }
+  ]
+}

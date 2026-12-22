@@ -1,7 +1,9 @@
 #include "GameDesign.hpp"
 #include "GameLogic.hpp"
+#include "Leaderboard.hpp"
 #include "ResourceManager.hpp"
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <ctime>
 
@@ -23,6 +25,7 @@ static void updateMusic(SoundManager& sound, GameState state, GameState& lastSta
     case CLICK_TO_PLAY: sound.setMusic(MusicTrack::Gameplay, 1.2f); break;
     case PLAYING:       if (lastState != CLICK_TO_PLAY) sound.setMusic(MusicTrack::Gameplay, 1.2f); break;
     case GAME_OVER:     sound.setMusic(MusicTrack::Menu, 4.0f, 2.4f); break;
+    default: break;
     }
     lastState = state;
 }
@@ -40,7 +43,10 @@ int main() {
 
     GameLogic game;
     GameDesign design;
+    Leaderboard board;
     GameState state = MAIN_MENU;
+    GameState behind = MAIN_MENU;       // the screen the leaderboard was opened from
+    string typedName;
     GameState musicState = GAME_OVER;   // differs from state so the first frame picks a track
     ButtonId lastHovered = BTN_NONE;
     Clock clock;
@@ -51,6 +57,23 @@ int main() {
         game.soundManager.playStartSound();
         game.resetGame();
         state = CLICK_TO_PLAY;
+    };
+
+    auto openName = [&]() {
+        // start from the current name, unless it's one the game made up
+        typedName = board.getName().rfind("GUEST-", 0) == 0 ? "" : board.getName();
+        state = NAME_ENTRY;
+    };
+    auto typeKey = [&](char c) {
+        if (c == '\b') { if (!typedName.empty()) typedName.pop_back(); }
+        else if (typedName.size() < Leaderboard::MAX_NAME) typedName += c;
+        game.soundManager.playUiClick();
+    };
+    auto saveName = [&]() {
+        if (typedName.size() < Leaderboard::MIN_NAME) return;
+        game.soundManager.playUiClick();
+        board.setName(typedName);
+        state = LEADERBOARD;
     };
 
     auto frame = [&]() {
@@ -65,7 +88,7 @@ int main() {
 
             if (event.type == Event::KeyPressed) {
                 Keyboard::Key key = event.key.code;
-                if (key == Keyboard::M) {
+                if (key == Keyboard::M && state != NAME_ENTRY) {
                     game.soundManager.toggleMute();
                     game.soundManager.playUiClick();
                     continue;
@@ -76,8 +99,19 @@ int main() {
                         game.soundManager.playUiClick();
                         state = MAIN_MENU;
                     }
+                    else if (state == LEADERBOARD || state == NAME_ENTRY) {
+                        game.soundManager.playUiClick();
+                        state = state == NAME_ENTRY ? LEADERBOARD : behind;
+                    }
                     continue;
                 }
+            }
+
+            if (event.type == Event::TextEntered && state == NAME_ENTRY) {
+                const auto c = event.text.unicode;
+                if (c == '\r' || c == '\n') saveName();
+                else if (c == '\b' || c == '-' || (c < 128 && isalnum(static_cast<int>(c))))
+                    typeKey(static_cast<char>(toupper(static_cast<int>(c))));
             }
 
             bool swimPress = event.type == Event::KeyPressed && isSwimKey(event.key.code);
@@ -93,6 +127,17 @@ int main() {
                 else if (b == BTN_PLAY || b == BTN_RETRY) startRun();
                 else if (b == BTN_QUIT) window.close();
                 else if (b == BTN_MENU) { game.soundManager.playUiClick(); state = MAIN_MENU; }
+                else if (b == BTN_SCORES || b == BTN_RELOAD) {
+                    game.soundManager.playUiClick();
+                    if (b == BTN_SCORES) behind = state;
+                    state = LEADERBOARD;
+                    board.refresh();
+                }
+                else if (b == BTN_BACK) { game.soundManager.playUiClick(); state = behind; }
+                else if (b == BTN_NAME) { game.soundManager.playUiClick(); openName(); }
+                else if (b == BTN_CANCEL) { game.soundManager.playUiClick(); state = LEADERBOARD; }
+                else if (b == BTN_SAVE) saveName();
+                else if (b >= BTN_KEY) typeKey(GameDesign::keyChar(b));
                 else swimPress = true;
             }
 
@@ -113,10 +158,16 @@ int main() {
             else {
                 game.update(dt);
                 worldSpeed = game.getScrollSpeed();
-                if (game.showGameOver()) state = GAME_OVER;
+                if (game.showGameOver()) {
+                    state = GAME_OVER;
+                    board.submit(game.getScore(), game.getRunTime());
+                }
             }
         }
-        if (state == GAME_OVER) { game.update(dt); worldSpeed = 0.0f; }
+        board.update();
+        // the leaderboard screens cover the one they were opened from, which carries on underneath
+        const GameState scene = (state == LEADERBOARD || state == NAME_ENTRY) ? behind : state;
+        if (scene == GAME_OVER) { game.update(dt); worldSpeed = 0.0f; }
         design.update(paused ? 0.0f : dt, worldSpeed);
 
         window.clear(Color(10, 25, 60));
@@ -125,7 +176,7 @@ int main() {
         window.setView(view);
 
         design.drawBackground(window);
-        if (state == PLAYING || state == GAME_OVER) game.drawHazards(window);
+        if (scene == PLAYING || scene == GAME_OVER) game.drawHazards(window);
         design.drawSeabed(window);
         if (state == CLICK_TO_PLAY || state == PLAYING) game.drawJelly(window);
 
@@ -135,6 +186,8 @@ int main() {
         case CLICK_TO_PLAY: design.drawPrompt(window); design.drawHud(window, 0); break;
         case PLAYING:       design.drawHud(window, game.getScore()); break;
         case GAME_OVER:     design.drawGameOver(window, game.getScore(), game.getBest(), game.isNewBest()); break;
+        case LEADERBOARD:   design.drawLeaderboard(window, board); break;
+        case NAME_ENTRY:    design.drawNameEntry(window, typedName); break;
         }
         if (paused) design.drawPaused(window);
         design.drawSoundButton(window, game.soundManager.isMuted());
@@ -143,7 +196,7 @@ int main() {
         if (hovered != BTN_NONE && hovered != lastHovered) game.soundManager.playUiHover();
         lastHovered = hovered;
 
-        updateMusic(game.soundManager, state, musicState);
+        updateMusic(game.soundManager, scene, musicState);
         game.soundManager.update(dt);
         window.display();
     };

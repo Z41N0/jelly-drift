@@ -160,10 +160,13 @@ struct Mouse {
 };
 
 struct Event {
-    enum EventType { Closed, LostFocus, GainedFocus, KeyPressed, MouseButtonPressed };
+    enum EventType { Closed, LostFocus, GainedFocus, KeyPressed, MouseButtonPressed, TextEntered };
 
     struct KeyEvent {
         Keyboard::Key code;
+    };
+    struct TextEvent {
+        std::uint32_t unicode;
     };
     struct MouseButtonEvent {
         Mouse::Button button;
@@ -174,6 +177,7 @@ struct Event {
     EventType type;
     union {
         KeyEvent key;
+        TextEvent text;
         MouseButtonEvent mouseButton;
     };
 };

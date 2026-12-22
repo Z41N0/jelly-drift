@@ -45,6 +45,7 @@ public:
     void drawJelly(sf::RenderWindow& window) const;
 
     int getScore() const { return score; }
+    float getRunTime() const { return runTime; }   // seconds swum in this run
     int getBest() const { return highScore; }
     bool isNewBest() const { return newBest; }
     bool showGameOver() const { return dead && deadTimer > 1.1f; }
@@ -86,6 +87,7 @@ private:
     float tapBuffer;
     float scrollSpeed;
     float flowTime;
+    float runTime;
     float hoverTime;
     int strokeCount;
 

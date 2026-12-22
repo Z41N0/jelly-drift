@@ -4,9 +4,14 @@
 #include <random>
 #include <string>
 #include <vector>
+#include "Leaderboard.hpp"
 #include "Types.hpp"
 
-enum ButtonId { BTN_NONE = -1, BTN_PLAY, BTN_QUIT, BTN_RETRY, BTN_MENU, BTN_SOUND };
+enum ButtonId : int {
+    BTN_NONE = -1, BTN_PLAY, BTN_QUIT, BTN_RETRY, BTN_MENU, BTN_SOUND,
+    BTN_SCORES, BTN_NAME, BTN_BACK, BTN_RELOAD, BTN_CANCEL, BTN_SAVE,
+    BTN_KEY    // the first key of the on-screen keyboard, the others count up from here
+};
 
 // Everything that isn't the jellyfish or a hazard: backdrop, seabed, text and buttons.
 class GameDesign {
@@ -22,10 +27,14 @@ public:
     void drawPaused(sf::RenderWindow& window) const;
     void drawHud(sf::RenderWindow& window, int score) const;
     void drawGameOver(sf::RenderWindow& window, int score, int best, bool newBest);
+    void drawLeaderboard(sf::RenderWindow& window, const Leaderboard& board);
+    void drawNameEntry(sf::RenderWindow& window, const std::string& name);
     void drawSoundButton(sf::RenderWindow& window, bool muted);
 
     // Which button (on the given screen) is under p, or BTN_NONE
     ButtonId buttonAt(GameState state, sf::Vector2f p) const;
+    // What an on-screen key types: a letter, a number, a dash, or '\b' for delete
+    static char keyChar(ButtonId id);
     // Button under the cursor during this frame's draw; resets on read.
     ButtonId takeHovered() { ButtonId h = hovered; hovered = BTN_NONE; return h; }
 
@@ -50,6 +59,7 @@ private:
     std::mt19937 rng;
     ButtonId hovered;
 
-    sf::FloatRect buttonRect(ButtonId id) const;
-    void drawButton(sf::RenderWindow& window, ButtonId id, const std::string& label, sf::Color accent);
+    sf::FloatRect buttonRect(ButtonId id, GameState state = MAIN_MENU) const;
+    void drawButton(sf::RenderWindow& window, ButtonId id, const std::string& label, sf::Color accent,
+        GameState state = MAIN_MENU, bool enabled = true);
 };
