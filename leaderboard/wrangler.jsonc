@@ -4,7 +4,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-10-01",
   "vars": {
-    "ALLOWED_ORIGINS": "https://html-classic.itch.zone,https://html.itch.zone,https://gr33nops.github.io,http://localhost:8000"
+    "ALLOWED_ORIGINS": "https://html-classic.itch.zone,https://html.itch.zone,https://gr33nops.github.io,https://z41n0.github.io,http://localhost:8000"
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "jelly-drift-leaderboard", "database_id": "e1e4e31e-fd5b-4bcf-a126-d4d5cea20017" }

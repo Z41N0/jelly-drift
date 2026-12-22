@@ -8,9 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="https://gr33nops.github.io/jelly-drift/"><b>Play in your browser</b></a>
+  <a href="https://z41n0.github.io/jelly-drift/"><b>Play in your browser</b></a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/Gr33nOps/jelly-drift/releases/latest/download/JellyDrift-windows.zip">Download for Windows</a>
+  <a href="https://github.com/Z41N0/jelly-drift/releases/latest/download/JellyDrift-windows.zip">Download for Windows</a>
 </p>
 
 <p align="center">
@@ -63,10 +63,10 @@ Every tenth encounter leaves a longer gap to catch your breath.
 
 ## Running it
 
-The quickest way is the [browser version](https://gr33nops.github.io/jelly-drift/). It's the same
+The quickest way is the [browser version](https://z41n0.github.io/jelly-drift/). It's the same
 game, built from the same code.
 
-To play offline on Windows, download `JellyDrift-windows.zip` from the [latest release](https://github.com/Gr33nOps/jelly-drift/releases/latest),
+To play offline on Windows, download `JellyDrift-windows.zip` from the [latest release](https://github.com/Z41N0/jelly-drift/releases/latest),
 unzip it anywhere and run `JellyDrift.exe`. Keep the `assets` folder next to the exe.
 
 The exe isn't signed, so Windows SmartScreen may stop it the first time. Choose
