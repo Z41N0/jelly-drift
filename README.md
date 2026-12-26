@@ -1,20 +1,18 @@
 <h1 align="center">
-  <img src=".github/media/title.png" width="248" alt="Jelly Drift">
+  <img src=".github/media/title.png" width="800" alt="Jelly Drift">
 </h1>
 
 <p align="center">
-  A small pixel-art arcade game about a jellyfish swimming through the deep sea.<br>
-  Written in C++17 with SFML 2.6.
+  A one-button jellyfish game. Collect pearls and avoid pufferfish, mines and eels.<br>
+  Made with C++17 and SFML 2.6.
 </p>
 
 <p align="center">
-  <a href="https://z41n0.github.io/jelly-drift/"><b>Play in your browser</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/Z41N0/jelly-drift/releases/latest/download/JellyDrift-windows.zip">Download for Windows</a>
+  <a href="https://z41n0.itch.io/jelly-drift"><b>Play on itch.io</b></a>
 </p>
 
 <p align="center">
-  <img src=".github/media/gameplay.gif" width="800" alt="Jelly Drift gameplay: the jellyfish swims past an anglerfish, squid and a vent while collecting pearls">
+  <img src=".github/media/gameplay.gif" width="640" alt="Jelly Drift gameplay">
 </p>
 
 ## How to play
@@ -63,7 +61,7 @@ Every tenth encounter leaves a longer gap to catch your breath.
 
 ## Running it
 
-The quickest way is the [browser version](https://z41n0.github.io/jelly-drift/). It's the same
+The quickest way is the [browser version on itch.io](https://z41n0.itch.io/jelly-drift). It's the same
 game, built from the same code.
 
 To play offline on Windows, download `JellyDrift-windows.zip` from the [latest release](https://github.com/Z41N0/jelly-drift/releases/latest),
